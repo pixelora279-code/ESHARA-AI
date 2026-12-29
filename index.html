@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071b2b" />
+  <title>إشارة | ESHARA AI</title>
+  <style>
+    :root{color-scheme:dark;--bg:#071b2b;--panel:#0d293b;--line:#21465a;--mint:#58e0c1;--blue:#54a9ff;--text:#eff8ff;--muted:#a9c1d0}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#123b50 0,transparent 34%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+    .wrap{width:min(1100px,94%);margin:auto;padding:28px 0 44px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--mint),var(--blue));display:grid;place-items:center;color:#06202c;font-size:25px;font-weight:900}
+    h1{font-size:clamp(26px,5vw,42px);margin:0}.sub{color:var(--muted);margin:5px 0 0}.pill{border:1px solid var(--line);padding:8px 13px;border-radius:999px;color:var(--mint);font-size:13px}
+    .hero{margin:30px 0 20px}.hero p{color:var(--muted);line-height:1.8;max-width:720px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:18px}.panel{background:linear-gradient(160deg,rgba(18,53,72,.96),rgba(10,34,49,.96));border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px #0003}
+    .panel h2{font-size:18px;margin:0 0 14px}.stage{position:relative;overflow:hidden;background:#020b12;border-radius:16px;aspect-ratio:4/3;display:grid;place-items:center}
+    video,canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1)}canvas{pointer-events:none}.placeholder{padding:20px;text-align:center;color:var(--muted);line-height:1.8;max-width:420px}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button{border:0;border-radius:12px;padding:12px 18px;font-weight:750;font-size:14px;cursor:pointer}
+    .primary{background:linear-gradient(90deg,var(--mint),#8af0d8);color:#06202c}.secondary{background:#173d53;color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.45;cursor:not-allowed}
+    .status{margin-top:12px;padding:11px 13px;border-radius:12px;background:#071c2a;border:1px solid var(--line);color:var(--muted);font-size:13px;line-height:1.6}
+    .status.ok{color:var(--mint)}.status.error{color:#ffb3ad}.stat{padding:14px;border:1px solid var(--line);border-radius:15px;margin-bottom:12px;background:#081f2e}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat strong{font-size:25px;color:var(--mint)}
+    .note{font-size:13px;line-height:1.8;color:var(--muted)}.tag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin:4px 3px;color:#cde6f4;font-size:12px}
+    footer{text-align:center;color:#7f9cad;font-size:12px;margin-top:22px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding-top:18px}.panel{padding:13px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">إ</div><div><h1>إشارة <span style="color:var(--mint)">ESHARA AI</span></h1><p class="sub">Your Hands. Your Voice. Your Connection.</p></div></div>
+      <span class="pill">نسخة تجريبية · المرحلة الأولى</span>
+    </header>
+
+    <section class="hero">
+      <h2>خلّي إيدك تتكلم 👋</h2>
+      <p>نموذج أولي للتعرّف على اليدين ونقاط الحركة مباشرة من كاميرا جهازك. في هذه المرحلة نختبر اكتشاف اليد، وبعدها نضيف نموذج تعلّم الإشارات المصرية.</p>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>📷 الكاميرا والتعرّف على اليد</h2>
+        <div class="stage" id="stage">
+          <div class="placeholder" id="placeholder">اضغطي «تشغيل الكاميرا» واسمحي باستخدام الكاميرا.<br>يفضّل استخدام HTTPS ومتصفح حديث.</div>
+          <video id="video" autoplay playsinline muted hidden></video>
+          <canvas id="overlay" hidden></canvas>
+        </div>
+        <div class="controls">
+          <button class="primary" id="startBtn">تشغيل الكاميرا</button>
+          <button class="secondary" id="stopBtn" disabled>إيقاف</button>
+        </div>
+        <div class="status" id="status" role="status" aria-live="polite">جاهز. لم يتم تشغيل الكاميرا بعد.</div>
+      </div>
+
+      <aside class="panel">
+        <h2>📊 لوحة المتابعة</h2>
+        <div class="stat"><small>عدد الأيدي المكتشفة</small><strong id="handsCount">0</strong></div>
+        <div class="stat"><small>نقاط اليد الواحدة</small><strong>21</strong></div>
+        <div class="stat"><small>حالة النموذج</small><strong id="modelState" style="font-size:17px">غير محمّل</strong></div>
+        <h2 style="margin-top:18px">ماذا نختبر الآن؟</h2>
+        <div><span class="tag">الوصول للكاميرا</span><span class="tag">اكتشاف اليد</span><span class="tag">21 نقطة</span><span class="tag">يد واحدة أو اثنتان</span></div>
+        <p class="note">تنبيه: اكتشاف اليد لا يعني ترجمة الإشارة بعد. لن نعرض كلمة على أنها ترجمة إلا بعد تدريب واختبار نموذج مخصص على إشارات موثقة.</p>
+      </aside>
+    </section>
+    <footer>ESHARA AI · مشروع تقني لدعم التواصل وإتاحة الوصول</footer>
+  </main>
+
+  <script type="module">
+    import { FilesetResolver, HandLandmarker, DrawingUtils } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("overlay");
+    const ctx = canvas.getContext("2d");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const statusBox = document.getElementById("status");
+    const handsCount = document.getElementById("handsCount");
+    const modelState = document.getElementById("modelState");
+    const placeholder = document.getElementById("placeholder");
+
+    let stream = null;
+    let landmarker = null;
+    let running = false;
+    let lastVideoTime = -1;
+    let drawing = null;
+
+    function setStatus(message, type = "") {
+      statusBox.textContent = message;
+      statusBox.className = "status " + type;
+    }
+
+    async function loadModel() {
+      if (landmarker) return;
+      modelState.textContent = "جارٍ التحميل…";
+      const vision = await FilesetResolver.forVisionTasks(
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+      );
+      landmarker = await HandLandmarker.createFromOptions(vision, {
+        baseOptions: {
+          modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+          delegate: "GPU"
+        },
+        runningMode: "VIDEO",
+        numHands: 2
+      });
+      drawing = new DrawingUtils(ctx);
+      modelState.textContent = "جاهز";
+    }
+
+    function drawResults(results) {
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.clearRect(0, 0, w, h);
+      const hands = results.landmarks || [];
+      handsCount.textContent = String(hands.length);
+
+      for (const landmarks of hands) {
+        drawing.drawConnectors(landmarks, HandLandmarker.HAND_CONNECTIONS, {
+          color: "#58e0c1", lineWidth: 4
+        });
+        drawing.drawLandmarks(landmarks, {
+          color: "#ffffff", fillColor: "#168dff", lineWidth: 1, radius: 4
+        });
+      }
+      if (hands.length) {
+        setStatus("تم اكتشاف " + hands.length + (hands.length === 1 ? " يد بنجاح." : " يدين بنجاح.") + " — نختبر نقاط الحركة الآن.", "ok");
+      } else {
+        setStatus("الكاميرا تعمل. ضعي يدك داخل الإطار وبإضاءة جيدة.");
+      }
+    }
+
+    function predict() {
+      if (!running) return;
+      if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+        lastVideoTime = video.currentTime;
+        const results = landmarker.detectForVideo(video, performance.now());
+        drawResults(results);
+      }
+      requestAnimationFrame(predict);
+    }
+
+    async function startCamera() {
+      startBtn.disabled = true;
+      setStatus("جارٍ تجهيز نموذج التعرّف…");
+      try {
+        await loadModel();
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }
+        });
+        video.srcObject = stream;
+        await video.play();
+        video.hidden = false;
+        canvas.hidden = false;
+        placeholder.hidden = true;
+        running = true;
+        stopBtn.disabled = false;
+        setStatus("الكاميرا تعمل. ارفعي يدك أمام العدسة.", "ok");
+        predict();
+      } catch (error) {
+        console.error(error);
+        let message = "تعذّر التشغيل: " + (error.message || "حدث خطأ غير معروف");
+        if (error.name === "NotAllowedError") message = "لم يتم السماح بالكاميرا. راجعي إذن الكاميرا من إعدادات المتصفح.";
+        if (error.name === "NotFoundError") message = "لم يتم العثور على كاميرا متاحة على هذا الجهاز.";
+        if (!navigator.mediaDevices?.getUserMedia) message = "المتصفح لا يدعم الكاميرا هنا. افتحي الموقع عبر HTTPS وفي متصفح حديث.";
+        setStatus(message, "error");
+        startBtn.disabled = false;
+        modelState.textContent = landmarker ? "جاهز" : "تعذّر التحميل";
+      }
+    }
+
+    function stopCamera() {
+      running = false;
+      if (stream) stream.getTracks().forEach(track => track.stop());
+      stream = null;
+      video.srcObject = null;
+      video.hidden = true;
+      canvas.hidden = true;
+      placeholder.hidden = false;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      handsCount.textContent = "0";
+      stopBtn.disabled = true;
+      startBtn.disabled = false;
+      setStatus("تم إيقاف الكاميرا. لا يتم حفظ الفيديو.");
+    }
+
+    startBtn.addEventListener("click", startCamera);
+    stopBtn.addEventListener("click", stopCamera);
+    window.addEventListener("pagehide", () => {
+      if (stream) stream.getTracks().forEach(track => track.stop());
+    });
+  </script>
+</body>
+</html>
